@@ -2119,6 +2119,7 @@ impl TDUpdate for UpdateChatLastMessage {}
 
 impl UpdateChatLastMessage {
     pub fn from_json<S: AsRef<str>>(json: S) -> Result<Self> {
+        tracing::debug!("raw_update_chat_last_message: {}", json.as_ref());
         Ok(serde_json::from_str(json.as_ref())?)
     }
     pub fn builder() -> UpdateChatLastMessageBuilder {

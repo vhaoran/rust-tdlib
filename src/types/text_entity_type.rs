@@ -1734,7 +1734,7 @@ impl AsRef<TextEntityTypeDateTime> for TextEntityTypeDateTimeBuilder {
 
 //-------------------------------------
 mod t {
-    use crate::types::{TextEntities, TextEntity, UpdateChatLastMessage};
+    use crate::types::UpdateChatLastMessage;
 
     #[test]
     fn test_ft_time() {

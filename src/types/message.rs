@@ -57,8 +57,10 @@ pub struct Message {
     #[serde(default)]
     reply_in_chat_id: i64,
     /// If non-zero, the identifier of the message this message is replying to; can be the identifier of a deleted message
-    #[serde(default)]
-    reply_to_message_id: i64,
+    // #[serde(default)]
+    // reply_to_message_id: i64,
+    reply_to: Option<MessageReplyToMessage>,
+
     /// If non-zero, the identifier of the message thread the message belongs to; unique within the chat to which the message belongs
     #[serde(default)]
     message_thread_id: i64,
@@ -242,7 +244,14 @@ impl Message {
     }
 
     pub fn reply_to_message_id(&self) -> i64 {
-        self.reply_to_message_id
+        match &self.reply_to {
+            Some(m) => m.message_id(),
+            _ => 0_i64,
+        }
+    }
+
+    pub fn reply_to(&self) -> &Option<MessageReplyToMessage> {
+        &self.reply_to
     }
 
     pub fn message_thread_id(&self) -> i64 {
@@ -251,7 +260,6 @@ impl Message {
         }
         self.message_thread_id_x()
     }
-
 
     fn message_thread_id_x(&self) -> i64 {
         if self.message_thread_id != 0 {
@@ -448,11 +456,6 @@ impl MessageBuilder {
 
     pub fn reply_in_chat_id(&mut self, reply_in_chat_id: i64) -> &mut Self {
         self.inner.reply_in_chat_id = reply_in_chat_id;
-        self
-    }
-
-    pub fn reply_to_message_id(&mut self, reply_to_message_id: i64) -> &mut Self {
-        self.inner.reply_to_message_id = reply_to_message_id;
         self
     }
 

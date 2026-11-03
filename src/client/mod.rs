@@ -16,7 +16,7 @@ pub mod tdlib_client;
 pub use auth_handler::{AuthStateHandler, ConsoleAuthStateHandler, SignalAuthStateHandler};
 use observer::OBSERVER;
 use serde::de::DeserializeOwned;
-use std::any::Any;
+// use std::any::Any;
 pub use worker::{Worker, WorkerBuilder};
 
 use crate::types::{Close, Ok, RFunction, TdlibParameters, Update};
@@ -25,7 +25,7 @@ use crate::{
     types::Error as TDLibError,
     VFnStats,
 };
-use log::info;
+// use log::info;
 use tdlib_client::{TdJson, TdLibClient};
 use tokio::sync::mpsc;
 use uuid::Uuid;

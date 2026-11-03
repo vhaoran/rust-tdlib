@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use tokio::sync::OnceCell;
-use tracing::debug;
+// use tracing::debug;
 
 #[derive(Clone, Default, Debug)]
 pub struct FnStats {

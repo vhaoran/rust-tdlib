@@ -6,6 +6,10 @@ pub(crate) use self::_common::{RFunction, RObject};
 mod _common;
 
 pub use self::accept_call::*;
+pub use self::message_reply_to_message::*;
+
+pub use self::get_forum_topic_history::*;
+
 pub use self::accept_terms_of_service::*;
 pub use self::account_ttl::*;
 pub use self::add_chat_member::*;
@@ -1581,3 +1585,5 @@ mod voice_note;
 mod web_page;
 mod web_page_instant_view;
 mod write_generated_file_part;
+mod get_forum_topic_history;
+mod message_reply_to_message;

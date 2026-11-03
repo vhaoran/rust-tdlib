@@ -1606,6 +1606,12 @@ where
     ) -> Result<MessageLink> {
         self.make_request(body).await
     }
+    pub async fn get_forum_topic_history<C: AsRef<GetForumTopicHistory>>(
+        &self,
+        body: C,
+    ) -> Result<Messages> {
+        self.make_request(body).await
+    }
 
     ///Returns information about a forum topic.
     // Returns object_ptr<ForumTopic>.
