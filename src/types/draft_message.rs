@@ -20,8 +20,8 @@ pub struct DraftMessage {
     date: i32,
     /// Content of the message draft; must be of the type inputMessageText
 
-    #[serde(skip_serializing_if = "InputMessageContent::_is_default")]
-    input_message_text: InputMessageContent,
+    #[serde(rename = "content")]
+    content: serde_json::Value,
 }
 
 impl RObject for DraftMessage {
@@ -54,9 +54,9 @@ impl DraftMessage {
         self.date
     }
 
-    pub fn input_message_text(&self) -> &InputMessageContent {
-        &self.input_message_text
-    }
+    // pub fn input_message_text(&self) -> &InputMessageContent {
+    //     &self.input_message_text
+    // }
 }
 
 #[doc(hidden)]
@@ -82,13 +82,13 @@ impl DraftMessageBuilder {
         self
     }
 
-    pub fn input_message_text<T: AsRef<InputMessageContent>>(
-        &mut self,
-        input_message_text: T,
-    ) -> &mut Self {
-        self.inner.input_message_text = input_message_text.as_ref().clone();
-        self
-    }
+    // pub fn input_message_text<T: AsRef<InputMessageContent>>(
+    //     &mut self,
+    //     input_message_text: T,
+    // ) -> &mut Self {
+    //     self.inner.input_message_text = input_message_text.as_ref().clone();
+    //     self
+    // }
 }
 
 impl AsRef<DraftMessage> for DraftMessage {

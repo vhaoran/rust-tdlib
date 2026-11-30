@@ -470,6 +470,11 @@ pub enum Update {
     //
     #[serde(rename = "updateTextCompositionStyles")]
     TextCompositionStyles(serde_json::Value),
+    //-----------2017-11-30--------------------------
+    #[serde(rename = "updateWebBrowserSettings")]
+    WebBrowserSettings(serde_json::Value),
+    #[serde(rename = "updateAllowedBotUsernamePremiumSuffixes")]
+    AllowedBotUsernamePremiumSuffixes(serde_json::Value),
 }
 
 impl Default for Update {

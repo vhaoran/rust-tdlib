@@ -586,7 +586,7 @@ async fn handle_td_resp_received<S: TdLibClient + Send + Sync + Clone>(
             if let Some(t) = OBSERVER.notify(t) {
                 match serde_json::from_value::<Update>(t) {
                     Err(err) => {
-                        tracing::error!("author_raw_json_error_cannot deserialize to update: {err:?}, raw_json_data: {response:?}")
+                        tracing::error!("update_raw_json_error_cannot deserialize to update: {err:?}, raw_json_data: {response:?}")
                     }
                     Ok(update) => {
                         if let Update::AuthorizationState(auth_state) = update {
