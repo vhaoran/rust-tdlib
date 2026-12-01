@@ -269,6 +269,8 @@ pub enum MessageContent {
     SuggestedPostPaid(serde_json::Value),
     #[serde(rename = "messageSuggestedPostRefunded")]
     SuggestedPostRefunded(serde_json::Value),
+
+
     #[serde(rename = "messageRichMessage")]
     RichMessage(serde_json::Value),
 }

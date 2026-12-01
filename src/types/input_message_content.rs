@@ -117,6 +117,9 @@ pub enum InputMessageContent {
     /// A text message
     #[serde(rename = "inputMessageText")]
     InputMessageText(InputMessageText),
+    /// A rich message
+    #[serde(rename = "inputMessageRichMessage")]
+    InputMessageRichMessage(crate::types::rich_types::InputMessageRichMessage),
     /// A message with information about a venue
     #[serde(rename = "inputMessageVenue")]
     InputMessageVenue(InputMessageVenue),
@@ -154,6 +157,7 @@ impl RObject for InputMessageContent {
             InputMessageContent::InputMessagePoll(t) => t.extra(),
             InputMessageContent::InputMessageSticker(t) => t.extra(),
             InputMessageContent::InputMessageText(t) => t.extra(),
+            InputMessageContent::InputMessageRichMessage(t) => t.extra(),
             InputMessageContent::InputMessageVenue(t) => t.extra(),
             InputMessageContent::InputMessageVideo(t) => t.extra(),
             InputMessageContent::InputMessageVideoNote(t) => t.extra(),
@@ -178,6 +182,7 @@ impl RObject for InputMessageContent {
             InputMessageContent::InputMessagePoll(t) => t.client_id(),
             InputMessageContent::InputMessageSticker(t) => t.client_id(),
             InputMessageContent::InputMessageText(t) => t.client_id(),
+            InputMessageContent::InputMessageRichMessage(t) => t.client_id(),
             InputMessageContent::InputMessageVenue(t) => t.client_id(),
             InputMessageContent::InputMessageVideo(t) => t.client_id(),
             InputMessageContent::InputMessageVideoNote(t) => t.client_id(),
@@ -1772,7 +1777,6 @@ impl InputMessageText {
     }
 }
 
-
 #[doc(hidden)]
 #[derive(Debug, Clone)]
 pub struct InputMessageTextBuilder {
@@ -2314,7 +2318,10 @@ use serde::ser::Serializer;
 fn build_self_destruct_type(ttl: i32) -> Option<Value> {
     if ttl > 0 {
         let mut m = Map::new();
-        m.insert("@type".into(), Value::String("selfDestructTypeSeconds".into()));
+        m.insert(
+            "@type".into(),
+            Value::String("selfDestructTypeSeconds".into()),
+        );
         m.insert("ttl".into(), Value::Number(serde_json::Number::from(ttl)));
         Some(Value::Object(m))
     } else {
@@ -2330,7 +2337,10 @@ fn build_outer_meta(extra: &Option<String>, client_id: Option<i32>) -> Map<Strin
         None => m.insert("@extra".into(), Value::Null),
     };
     match client_id {
-        Some(c) => m.insert("@client_id".into(), Value::Number(serde_json::Number::from(c))),
+        Some(c) => m.insert(
+            "@client_id".into(),
+            Value::Number(serde_json::Number::from(c)),
+        ),
         None => m.insert("@client_id".into(), Value::Null),
     };
     m
@@ -2344,19 +2354,46 @@ impl serde::Serialize for InputMessageVideo {
         let mut inner = Map::new();
         inner.insert("@type".into(), Value::String("inputVideo".into()));
         inner.insert("video".into(), to_value(&normalize_input_file(&self.video)));
-        inner.insert("thumbnail".into(), to_value(&normalize_input_thumbnail(&self.thumbnail)));
+        inner.insert(
+            "thumbnail".into(),
+            to_value(&normalize_input_thumbnail(&self.thumbnail)),
+        );
         inner.insert("cover".into(), Value::Null);
-        inner.insert("start_timestamp".into(), Value::Number(serde_json::Number::from(0)));
-        inner.insert("added_sticker_file_ids".into(), to_value(&self.added_sticker_file_ids));
-        inner.insert("duration".into(), Value::Number(serde_json::Number::from(self.duration)));
-        inner.insert("width".into(), Value::Number(serde_json::Number::from(self.width)));
-        inner.insert("height".into(), Value::Number(serde_json::Number::from(self.height)));
-        inner.insert("supports_streaming".into(), Value::Bool(self.supports_streaming));
+        inner.insert(
+            "start_timestamp".into(),
+            Value::Number(serde_json::Number::from(0)),
+        );
+        inner.insert(
+            "added_sticker_file_ids".into(),
+            to_value(&self.added_sticker_file_ids),
+        );
+        inner.insert(
+            "duration".into(),
+            Value::Number(serde_json::Number::from(self.duration)),
+        );
+        inner.insert(
+            "width".into(),
+            Value::Number(serde_json::Number::from(self.width)),
+        );
+        inner.insert(
+            "height".into(),
+            Value::Number(serde_json::Number::from(self.height)),
+        );
+        inner.insert(
+            "supports_streaming".into(),
+            Value::Bool(self.supports_streaming),
+        );
         outer.insert("video".into(), Value::Object(inner));
 
         outer.insert("caption".into(), to_value(&self.caption));
-        outer.insert("show_caption_above_media".into(), Value::Bool(self.show_caption_above_media));
-        outer.insert("self_destruct_type".into(), build_self_destruct_type(self.ttl).unwrap_or(Value::Null));
+        outer.insert(
+            "show_caption_above_media".into(),
+            Value::Bool(self.show_caption_above_media),
+        );
+        outer.insert(
+            "self_destruct_type".into(),
+            build_self_destruct_type(self.ttl).unwrap_or(Value::Null),
+        );
         outer.insert("has_spoiler".into(), Value::Bool(self.has_spoiler));
 
         Value::Object(outer).serialize(serializer)
@@ -2371,15 +2408,30 @@ impl serde::Serialize for InputMessagePhoto {
         let mut inner = Map::new();
         inner.insert("@type".into(), Value::String("inputPhoto".into()));
         inner.insert("photo".into(), to_value(&normalize_input_file(&self.photo)));
-        inner.insert("thumbnail".into(), to_value(&normalize_input_thumbnail(&self.thumbnail)));
+        inner.insert(
+            "thumbnail".into(),
+            to_value(&normalize_input_thumbnail(&self.thumbnail)),
+        );
         inner.insert("video".into(), Value::Null);
-        inner.insert("added_sticker_file_ids".into(), to_value(&self.added_sticker_file_ids));
-        inner.insert("width".into(), Value::Number(serde_json::Number::from(self.width)));
-        inner.insert("height".into(), Value::Number(serde_json::Number::from(self.height)));
+        inner.insert(
+            "added_sticker_file_ids".into(),
+            to_value(&self.added_sticker_file_ids),
+        );
+        inner.insert(
+            "width".into(),
+            Value::Number(serde_json::Number::from(self.width)),
+        );
+        inner.insert(
+            "height".into(),
+            Value::Number(serde_json::Number::from(self.height)),
+        );
         outer.insert("photo".into(), Value::Object(inner));
 
         outer.insert("caption".into(), to_value(&self.caption));
-        outer.insert("self_destruct_type".into(), build_self_destruct_type(self.ttl).unwrap_or(Value::Null));
+        outer.insert(
+            "self_destruct_type".into(),
+            build_self_destruct_type(self.ttl).unwrap_or(Value::Null),
+        );
 
         Value::Object(outer).serialize(serializer)
     }
@@ -2392,9 +2444,18 @@ impl serde::Serialize for InputMessageDocument {
 
         let mut inner = Map::new();
         inner.insert("@type".into(), Value::String("inputDocument".into()));
-        inner.insert("document".into(), to_value(&normalize_input_file(&self.document)));
-        inner.insert("thumbnail".into(), to_value(&normalize_input_thumbnail(&self.thumbnail)));
-        inner.insert("disable_content_type_detection".into(), Value::Bool(self.disable_content_type_detection));
+        inner.insert(
+            "document".into(),
+            to_value(&normalize_input_file(&self.document)),
+        );
+        inner.insert(
+            "thumbnail".into(),
+            to_value(&normalize_input_thumbnail(&self.thumbnail)),
+        );
+        inner.insert(
+            "disable_content_type_detection".into(),
+            Value::Bool(self.disable_content_type_detection),
+        );
         outer.insert("document".into(), Value::Object(inner));
 
         outer.insert("caption".into(), to_value(&self.caption));
@@ -2406,16 +2467,37 @@ impl serde::Serialize for InputMessageDocument {
 impl serde::Serialize for InputMessageAnimation {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut outer = build_outer_meta(&self.extra, self.client_id);
-        outer.insert("@type".into(), Value::String("inputMessageAnimation".into()));
+        outer.insert(
+            "@type".into(),
+            Value::String("inputMessageAnimation".into()),
+        );
 
         let mut inner = Map::new();
         inner.insert("@type".into(), Value::String("inputAnimation".into()));
-        inner.insert("animation".into(), to_value(&normalize_input_file(&self.animation)));
-        inner.insert("thumbnail".into(), to_value(&normalize_input_thumbnail(&self.thumbnail)));
-        inner.insert("added_sticker_file_ids".into(), to_value(&self.added_sticker_file_ids));
-        inner.insert("duration".into(), Value::Number(serde_json::Number::from(self.duration)));
-        inner.insert("width".into(), Value::Number(serde_json::Number::from(self.width)));
-        inner.insert("height".into(), Value::Number(serde_json::Number::from(self.height)));
+        inner.insert(
+            "animation".into(),
+            to_value(&normalize_input_file(&self.animation)),
+        );
+        inner.insert(
+            "thumbnail".into(),
+            to_value(&normalize_input_thumbnail(&self.thumbnail)),
+        );
+        inner.insert(
+            "added_sticker_file_ids".into(),
+            to_value(&self.added_sticker_file_ids),
+        );
+        inner.insert(
+            "duration".into(),
+            Value::Number(serde_json::Number::from(self.duration)),
+        );
+        inner.insert(
+            "width".into(),
+            Value::Number(serde_json::Number::from(self.width)),
+        );
+        inner.insert(
+            "height".into(),
+            Value::Number(serde_json::Number::from(self.height)),
+        );
         outer.insert("animation".into(), Value::Object(inner));
 
         outer.insert("caption".into(), to_value(&self.caption));
@@ -2432,8 +2514,14 @@ impl serde::Serialize for InputMessageAudio {
         let mut inner = Map::new();
         inner.insert("@type".into(), Value::String("inputAudio".into()));
         inner.insert("audio".into(), to_value(&normalize_input_file(&self.audio)));
-        inner.insert("album_cover_thumbnail".into(), to_value(&normalize_input_thumbnail(&self.album_cover_thumbnail)));
-        inner.insert("duration".into(), Value::Number(serde_json::Number::from(self.duration)));
+        inner.insert(
+            "album_cover_thumbnail".into(),
+            to_value(&normalize_input_thumbnail(&self.album_cover_thumbnail)),
+        );
+        inner.insert(
+            "duration".into(),
+            Value::Number(serde_json::Number::from(self.duration)),
+        );
         inner.insert("title".into(), Value::String(self.title.clone()));
         inner.insert("performer".into(), Value::String(self.performer.clone()));
         outer.insert("audio".into(), Value::Object(inner));
@@ -2483,10 +2571,18 @@ mod t {
     #[test]
     fn video_wraps_input_video() {
         let v = InputMessageVideo::builder()
-            .video(InputFile::Local(InputFileLocal::builder().path("rel/demo.mp4").build()))
-            .thumbnail(InputThumbnail::builder()
-                .thumbnail(InputFile::Local(InputFileLocal::builder().path("./thumb.jpg").build()))
-                .width(320).height(240).build())
+            .video(InputFile::Local(
+                InputFileLocal::builder().path("rel/demo.mp4").build(),
+            ))
+            .thumbnail(
+                InputThumbnail::builder()
+                    .thumbnail(InputFile::Local(
+                        InputFileLocal::builder().path("./thumb.jpg").build(),
+                    ))
+                    .width(320)
+                    .height(240)
+                    .build(),
+            )
             .duration(120)
             .width(1920)
             .height(1080)
@@ -2507,7 +2603,11 @@ mod t {
         let inner_video = video_inner.get("video").expect("inputVideo 内必须有 video");
         assert_eq!(inner_video["@type"].as_str().unwrap(), "inputFileLocal");
         let path = inner_video["path"].as_str().unwrap();
-        assert!(PathBuf::from(path).is_absolute(), "路径必须规范化: {}", path);
+        assert!(
+            PathBuf::from(path).is_absolute(),
+            "路径必须规范化: {}",
+            path
+        );
         assert!(path.ends_with("rel/demo.mp4"));
 
         let inner_thumb = video_inner.get("thumbnail").expect("必须有 thumbnail");
@@ -2521,8 +2621,12 @@ mod t {
         assert_eq!(video_inner["cover"], serde_json::Value::Null);
         assert_eq!(video_inner["start_timestamp"].as_i64().unwrap(), 0);
 
-        let ids: Vec<i64> = video_inner["added_sticker_file_ids"].as_array().unwrap()
-            .iter().map(|x| x.as_i64().unwrap()).collect();
+        let ids: Vec<i64> = video_inner["added_sticker_file_ids"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_i64().unwrap())
+            .collect();
         assert_eq!(ids, vec![1, 2, 3]);
 
         assert_eq!(val["caption"]["text"].as_str().unwrap(), "hello");
@@ -2537,7 +2641,9 @@ mod t {
     #[test]
     fn video_ttl_zero_no_self_destruct() {
         let v = InputMessageVideo::builder()
-            .video(InputFile::Local(InputFileLocal::builder().path("/abs/x.mp4").build()))
+            .video(InputFile::Local(
+                InputFileLocal::builder().path("/abs/x.mp4").build(),
+            ))
             .build();
         let val = s(&v);
         assert_eq!(val["self_destruct_type"], serde_json::Value::Null);
@@ -2546,8 +2652,11 @@ mod t {
     #[test]
     fn photo_wraps_input_photo() {
         let v = InputMessagePhoto::builder()
-            .photo(InputFile::Local(InputFileLocal::builder().path("~/pic.jpg").build()))
-            .width(800).height(600)
+            .photo(InputFile::Local(
+                InputFileLocal::builder().path("~/pic.jpg").build(),
+            ))
+            .width(800)
+            .height(600)
             .ttl(5)
             .build();
 
@@ -2571,10 +2680,18 @@ mod t {
     #[test]
     fn document_wraps_input_document() {
         let v = InputMessageDocument::builder()
-            .document(InputFile::Local(InputFileLocal::builder().path("docs/report.pdf").build()))
-            .thumbnail(InputThumbnail::builder()
-                .thumbnail(InputFile::Local(InputFileLocal::builder().path("thumb.png").build()))
-                .width(100).height(100).build())
+            .document(InputFile::Local(
+                InputFileLocal::builder().path("docs/report.pdf").build(),
+            ))
+            .thumbnail(
+                InputThumbnail::builder()
+                    .thumbnail(InputFile::Local(
+                        InputFileLocal::builder().path("thumb.png").build(),
+                    ))
+                    .width(100)
+                    .height(100)
+                    .build(),
+            )
             .disable_content_type_detection(true)
             .caption(FormattedText::builder().text("doc").build())
             .build();
@@ -2585,16 +2702,25 @@ mod t {
         assert_eq!(inner["@type"].as_str().unwrap(), "inputDocument");
 
         assert!(PathBuf::from(inner["document"]["path"].as_str().unwrap()).is_absolute());
-        assert!(PathBuf::from(inner["thumbnail"]["thumbnail"]["path"].as_str().unwrap()).is_absolute());
-        assert_eq!(inner["disable_content_type_detection"].as_bool().unwrap(), true);
+        assert!(
+            PathBuf::from(inner["thumbnail"]["thumbnail"]["path"].as_str().unwrap()).is_absolute()
+        );
+        assert_eq!(
+            inner["disable_content_type_detection"].as_bool().unwrap(),
+            true
+        );
         assert_eq!(val["caption"]["text"].as_str().unwrap(), "doc");
     }
 
     #[test]
     fn animation_wraps_input_animation() {
         let v = InputMessageAnimation::builder()
-            .animation(InputFile::Local(InputFileLocal::builder().path("anim.gif").build()))
-            .duration(5).width(100).height(100)
+            .animation(InputFile::Local(
+                InputFileLocal::builder().path("anim.gif").build(),
+            ))
+            .duration(5)
+            .width(100)
+            .height(100)
             .build();
 
         let val = s(&v);
@@ -2611,10 +2737,18 @@ mod t {
     #[test]
     fn audio_wraps_input_audio() {
         let v = InputMessageAudio::builder()
-            .audio(InputFile::Local(InputFileLocal::builder().path("song.mp3").build()))
-            .album_cover_thumbnail(InputThumbnail::builder()
-                .thumbnail(InputFile::Local(InputFileLocal::builder().path("cover.jpg").build()))
-                .width(300).height(300).build())
+            .audio(InputFile::Local(
+                InputFileLocal::builder().path("song.mp3").build(),
+            ))
+            .album_cover_thumbnail(
+                InputThumbnail::builder()
+                    .thumbnail(InputFile::Local(
+                        InputFileLocal::builder().path("cover.jpg").build(),
+                    ))
+                    .width(300)
+                    .height(300)
+                    .build(),
+            )
             .duration(240)
             .title("My Song")
             .performer("Artist")
@@ -2627,7 +2761,12 @@ mod t {
         assert_eq!(inner["@type"].as_str().unwrap(), "inputAudio");
 
         assert!(PathBuf::from(inner["audio"]["path"].as_str().unwrap()).is_absolute());
-        assert!(PathBuf::from(inner["album_cover_thumbnail"]["thumbnail"]["path"].as_str().unwrap()).is_absolute());
+        assert!(PathBuf::from(
+            inner["album_cover_thumbnail"]["thumbnail"]["path"]
+                .as_str()
+                .unwrap()
+        )
+        .is_absolute());
         assert_eq!(inner["duration"].as_i64().unwrap(), 240);
         assert_eq!(inner["title"].as_str().unwrap(), "My Song");
         assert_eq!(inner["performer"].as_str().unwrap(), "Artist");
@@ -2638,8 +2777,10 @@ mod t {
     fn enum_content_video_serialize() {
         let c = InputMessageContent::InputMessageVideo(
             InputMessageVideo::builder()
-                .video(InputFile::Local(InputFileLocal::builder().path("/tmp/v.mp4").build()))
-                .build()
+                .video(InputFile::Local(
+                    InputFileLocal::builder().path("/tmp/v.mp4").build(),
+                ))
+                .build(),
         );
         let val = s(&c);
         assert_eq!(val["@type"].as_str().unwrap(), "inputMessageVideo");
@@ -2649,7 +2790,9 @@ mod t {
     #[test]
     fn remote_file_passthrough() {
         let v = InputMessageVideo::builder()
-            .video(InputFile::Remote(InputFileRemote::builder().id("REMOTE123").build()))
+            .video(InputFile::Remote(
+                InputFileRemote::builder().id("REMOTE123").build(),
+            ))
             .build();
         let val = s(&v);
         let inner_video = &val["video"]["video"];

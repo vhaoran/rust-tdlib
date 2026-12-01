@@ -60,6 +60,7 @@ mod rich_message_source;
 mod input_rich_message_media;
 mod input_rich_message;
 mod rich_message;
+mod input_message_rich_message;
 
 pub use input_animation::*;
 pub use input_audio::*;
@@ -75,3 +76,4 @@ pub use rich_message_source::*;
 pub use input_rich_message_media::*;
 pub use input_rich_message::*;
 pub use rich_message::*;
+pub use input_message_rich_message::*;
