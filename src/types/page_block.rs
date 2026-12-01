@@ -58,6 +58,9 @@ pub enum PageBlock {
     /// A kicker
     #[serde(rename = "pageBlockKicker")]
     Kicker(PageBlockKicker),
+    /// A section heading
+    #[serde(rename = "pageBlockSectionHeading")]
+    SectionHeading(PageBlockSectionHeading),
     /// A list of data blocks
     #[serde(rename = "pageBlockList")]
     List(PageBlockList),
@@ -127,6 +130,7 @@ impl RObject for PageBlock {
             PageBlock::Footer(t) => t.extra(),
             PageBlock::Header(t) => t.extra(),
             PageBlock::Kicker(t) => t.extra(),
+            PageBlock::SectionHeading(t) => t.extra(),
             PageBlock::List(t) => t.extra(),
             PageBlock::Map(t) => t.extra(),
             PageBlock::Paragraph(t) => t.extra(),
@@ -163,6 +167,7 @@ impl RObject for PageBlock {
             PageBlock::Footer(t) => t.client_id(),
             PageBlock::Header(t) => t.client_id(),
             PageBlock::Kicker(t) => t.client_id(),
+            PageBlock::SectionHeading(t) => t.client_id(),
             PageBlock::List(t) => t.client_id(),
             PageBlock::Map(t) => t.client_id(),
             PageBlock::Paragraph(t) => t.client_id(),
@@ -2797,6 +2802,90 @@ impl AsRef<PageBlockVoiceNote> for PageBlockVoiceNote {
 
 impl AsRef<PageBlockVoiceNote> for PageBlockVoiceNoteBuilder {
     fn as_ref(&self) -> &PageBlockVoiceNote {
+        &self.inner
+    }
+}
+/// A section heading of a page
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PageBlockSectionHeading {
+    #[doc(hidden)]
+    #[serde(rename(serialize = "@extra", deserialize = "@extra"))]
+    extra: Option<String>,
+    #[serde(rename(serialize = "@client_id", deserialize = "@client_id"))]
+    client_id: Option<i32>,
+    /// Text of the heading
+
+    #[serde(skip_serializing_if = "RichText::_is_default")]
+    text: RichText,
+    /// Size of the heading
+    size: i32,
+}
+
+impl RObject for PageBlockSectionHeading {
+    #[doc(hidden)]
+    fn extra(&self) -> Option<&str> {
+        self.extra.as_deref()
+    }
+    #[doc(hidden)]
+    fn client_id(&self) -> Option<i32> {
+        self.client_id
+    }
+}
+
+impl TDPageBlock for PageBlockSectionHeading {}
+
+impl PageBlockSectionHeading {
+    pub fn from_json<S: AsRef<str>>(json: S) -> Result<Self> {
+        Ok(serde_json::from_str(json.as_ref())?)
+    }
+    pub fn builder() -> PageBlockSectionHeadingBuilder {
+        let mut inner = PageBlockSectionHeading::default();
+        inner.extra = Some(Uuid::new_v4().to_string());
+
+        PageBlockSectionHeadingBuilder { inner }
+    }
+
+    pub fn text(&self) -> &RichText {
+        &self.text
+    }
+
+    pub fn size(&self) -> i32 {
+        self.size
+    }
+}
+
+#[doc(hidden)]
+pub struct PageBlockSectionHeadingBuilder {
+    inner: PageBlockSectionHeading,
+}
+
+#[deprecated]
+pub type RTDPageBlockSectionHeadingBuilder = PageBlockSectionHeadingBuilder;
+
+impl PageBlockSectionHeadingBuilder {
+    pub fn build(&self) -> PageBlockSectionHeading {
+        self.inner.clone()
+    }
+
+    pub fn text<T: AsRef<RichText>>(&mut self, text: T) -> &mut Self {
+        self.inner.text = text.as_ref().clone();
+        self
+    }
+
+    pub fn size(&mut self, size: i32) -> &mut Self {
+        self.inner.size = size;
+        self
+    }
+}
+
+impl AsRef<PageBlockSectionHeading> for PageBlockSectionHeading {
+    fn as_ref(&self) -> &PageBlockSectionHeading {
+        self
+    }
+}
+
+impl AsRef<PageBlockSectionHeading> for PageBlockSectionHeadingBuilder {
+    fn as_ref(&self) -> &PageBlockSectionHeading {
         &self.inner
     }
 }

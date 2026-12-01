@@ -272,7 +272,7 @@ pub enum MessageContent {
 
 
     #[serde(rename = "messageRichMessage")]
-    RichMessage(serde_json::Value),
+    RichMessage(crate::types::rich_types::MessageRichMessage),
 }
 
 impl Default for MessageContent {
@@ -325,6 +325,7 @@ impl RObject for MessageContent {
             MessageContent::MessageSticker(t) => t.extra(),
             MessageContent::MessageSupergroupChatCreate(t) => t.extra(),
             MessageContent::MessageText(t) => t.extra(),
+            MessageContent::RichMessage(t) => t.extra(),
             MessageContent::MessageUnsupported(t) => t.extra(),
             MessageContent::MessageVenue(t) => t.extra(),
             MessageContent::MessageVideo(t) => t.extra(),
@@ -386,6 +387,7 @@ impl RObject for MessageContent {
             MessageContent::MessageSticker(t) => t.client_id(),
             MessageContent::MessageSupergroupChatCreate(t) => t.client_id(),
             MessageContent::MessageText(t) => t.client_id(),
+            MessageContent::RichMessage(t) => t.client_id(),
             MessageContent::MessageUnsupported(t) => t.client_id(),
             MessageContent::MessageVenue(t) => t.client_id(),
             MessageContent::MessageVideo(t) => t.client_id(),
