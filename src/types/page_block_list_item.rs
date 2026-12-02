@@ -17,7 +17,23 @@ pub struct PageBlockListItem {
     /// Item blocks
 
     #[serde(default)]
-    page_blocks: Vec<PageBlock>,
+    blocks: Vec<PageBlock>,
+    /// True, if the item has a checkbox
+
+    #[serde(default)]
+    has_checkbox: bool,
+    /// True, if the checkbox is checked. Ignored if has_checkbox is false
+
+    #[serde(default)]
+    is_checked: bool,
+    /// The value of the checkbox or item number, depending on the page block type
+
+    #[serde(default)]
+    value: i32,
+    /// Type of the list item, e.g., "bullet", "number", "checkbox", "unchecked", "checked"
+
+    #[serde(default, rename(serialize = "type", deserialize = "type"))]
+    type_: String,
 }
 
 impl RObject for PageBlockListItem {
@@ -46,8 +62,24 @@ impl PageBlockListItem {
         &self.label
     }
 
-    pub fn page_blocks(&self) -> &Vec<PageBlock> {
-        &self.page_blocks
+    pub fn blocks(&self) -> &Vec<PageBlock> {
+        &self.blocks
+    }
+
+    pub fn has_checkbox(&self) -> bool {
+        self.has_checkbox
+    }
+
+    pub fn is_checked(&self) -> bool {
+        self.is_checked
+    }
+
+    pub fn value(&self) -> i32 {
+        self.value
+    }
+
+    pub fn type_(&self) -> &String {
+        &self.type_
     }
 }
 
@@ -69,8 +101,28 @@ impl PageBlockListItemBuilder {
         self
     }
 
-    pub fn page_blocks(&mut self, page_blocks: Vec<PageBlock>) -> &mut Self {
-        self.inner.page_blocks = page_blocks;
+    pub fn blocks(&mut self, blocks: Vec<PageBlock>) -> &mut Self {
+        self.inner.blocks = blocks;
+        self
+    }
+
+    pub fn has_checkbox(&mut self, has_checkbox: bool) -> &mut Self {
+        self.inner.has_checkbox = has_checkbox;
+        self
+    }
+
+    pub fn is_checked(&mut self, is_checked: bool) -> &mut Self {
+        self.inner.is_checked = is_checked;
+        self
+    }
+
+    pub fn value(&mut self, value: i32) -> &mut Self {
+        self.inner.value = value;
+        self
+    }
+
+    pub fn type_<T: AsRef<str>>(&mut self, type_: T) -> &mut Self {
+        self.inner.type_ = type_.as_ref().to_string();
         self
     }
 }

@@ -12,11 +12,11 @@ pub struct PageBlockCaption {
     client_id: Option<i32>,
     /// Content of the caption
 
-    #[serde(skip_serializing_if = "RichText::_is_default")]
+    #[serde(default, skip_serializing_if = "RichText::_is_default")]
     text: RichText,
     /// Block credit (like HTML tag <cite>)
 
-    #[serde(skip_serializing_if = "RichText::_is_default")]
+    #[serde(default, skip_serializing_if = "RichText::_is_default")]
     credit: RichText,
 }
 

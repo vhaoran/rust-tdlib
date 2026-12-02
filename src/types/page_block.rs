@@ -28,6 +28,9 @@ pub enum PageBlock {
     /// A block quote
     #[serde(rename = "pageBlockBlockQuote")]
     BlockQuote(PageBlockBlockQuote),
+    /// A button row
+    #[serde(rename = "pageBlockButtonRow")]
+    ButtonRow(PageBlockButtonRow),
     /// A link to a chat
     #[serde(rename = "pageBlockChatLink")]
     ChatLink(PageBlockChatLink),
@@ -43,12 +46,18 @@ pub enum PageBlock {
     /// An empty block separating a page
     #[serde(rename = "pageBlockDivider")]
     Divider(PageBlockDivider),
+    /// A document
+    #[serde(rename = "pageBlockDocument")]
+    Document(PageBlockDocument),
     /// An embedded web page
     #[serde(rename = "pageBlockEmbedded")]
     Embedded(PageBlockEmbedded),
     /// An embedded post
     #[serde(rename = "pageBlockEmbeddedPost")]
     EmbeddedPost(PageBlockEmbeddedPost),
+    /// An expandable block quote
+    #[serde(rename = "pageBlockExpandableBlockQuote")]
+    ExpandableBlockQuote(PageBlockExpandableBlockQuote),
     /// The footer of a page
     #[serde(rename = "pageBlockFooter")]
     Footer(PageBlockFooter),
@@ -67,6 +76,9 @@ pub enum PageBlock {
     /// A map
     #[serde(rename = "pageBlockMap")]
     Map(PageBlockMap),
+    /// A mathematical expression
+    #[serde(rename = "pageBlockMathematicalExpression")]
+    MathematicalExpression(PageBlockMathematicalExpression),
     /// A text paragraph
     #[serde(rename = "pageBlockParagraph")]
     Paragraph(PageBlockParagraph),
@@ -94,9 +106,15 @@ pub enum PageBlock {
     /// A table
     #[serde(rename = "pageBlockTable")]
     Table(PageBlockTable),
+    /// A thinking block
+    #[serde(rename = "pageBlockThinking")]
+    Thinking(PageBlockThinking),
     /// The title of a page
     #[serde(rename = "pageBlockTitle")]
     Title(PageBlockTitle),
+    /// An unsupported page block
+    #[serde(rename = "pageBlockUnsupported")]
+    Unsupported(PageBlockUnsupported),
     /// A video
     #[serde(rename = "pageBlockVideo")]
     Video(PageBlockVideo),
@@ -120,19 +138,23 @@ impl RObject for PageBlock {
             PageBlock::Audio(t) => t.extra(),
             PageBlock::AuthorDate(t) => t.extra(),
             PageBlock::BlockQuote(t) => t.extra(),
+            PageBlock::ButtonRow(t) => t.extra(),
             PageBlock::ChatLink(t) => t.extra(),
             PageBlock::Collage(t) => t.extra(),
             PageBlock::Cover(t) => t.extra(),
             PageBlock::Details(t) => t.extra(),
             PageBlock::Divider(t) => t.extra(),
+            PageBlock::Document(t) => t.extra(),
             PageBlock::Embedded(t) => t.extra(),
             PageBlock::EmbeddedPost(t) => t.extra(),
+            PageBlock::ExpandableBlockQuote(t) => t.extra(),
             PageBlock::Footer(t) => t.extra(),
             PageBlock::Header(t) => t.extra(),
             PageBlock::Kicker(t) => t.extra(),
             PageBlock::SectionHeading(t) => t.extra(),
             PageBlock::List(t) => t.extra(),
             PageBlock::Map(t) => t.extra(),
+            PageBlock::MathematicalExpression(t) => t.extra(),
             PageBlock::Paragraph(t) => t.extra(),
             PageBlock::Photo(t) => t.extra(),
             PageBlock::Preformatted(t) => t.extra(),
@@ -142,7 +164,9 @@ impl RObject for PageBlock {
             PageBlock::Subheader(t) => t.extra(),
             PageBlock::Subtitle(t) => t.extra(),
             PageBlock::Table(t) => t.extra(),
+            PageBlock::Thinking(t) => t.extra(),
             PageBlock::Title(t) => t.extra(),
+            PageBlock::Unsupported(t) => t.extra(),
             PageBlock::Video(t) => t.extra(),
             PageBlock::VoiceNote(t) => t.extra(),
 
@@ -157,19 +181,23 @@ impl RObject for PageBlock {
             PageBlock::Audio(t) => t.client_id(),
             PageBlock::AuthorDate(t) => t.client_id(),
             PageBlock::BlockQuote(t) => t.client_id(),
+            PageBlock::ButtonRow(t) => t.client_id(),
             PageBlock::ChatLink(t) => t.client_id(),
             PageBlock::Collage(t) => t.client_id(),
             PageBlock::Cover(t) => t.client_id(),
             PageBlock::Details(t) => t.client_id(),
             PageBlock::Divider(t) => t.client_id(),
+            PageBlock::Document(t) => t.client_id(),
             PageBlock::Embedded(t) => t.client_id(),
             PageBlock::EmbeddedPost(t) => t.client_id(),
+            PageBlock::ExpandableBlockQuote(t) => t.client_id(),
             PageBlock::Footer(t) => t.client_id(),
             PageBlock::Header(t) => t.client_id(),
             PageBlock::Kicker(t) => t.client_id(),
             PageBlock::SectionHeading(t) => t.client_id(),
             PageBlock::List(t) => t.client_id(),
             PageBlock::Map(t) => t.client_id(),
+            PageBlock::MathematicalExpression(t) => t.client_id(),
             PageBlock::Paragraph(t) => t.client_id(),
             PageBlock::Photo(t) => t.client_id(),
             PageBlock::Preformatted(t) => t.client_id(),
@@ -179,7 +207,9 @@ impl RObject for PageBlock {
             PageBlock::Subheader(t) => t.client_id(),
             PageBlock::Subtitle(t) => t.client_id(),
             PageBlock::Table(t) => t.client_id(),
+            PageBlock::Thinking(t) => t.client_id(),
             PageBlock::Title(t) => t.client_id(),
+            PageBlock::Unsupported(t) => t.client_id(),
             PageBlock::Video(t) => t.client_id(),
             PageBlock::VoiceNote(t) => t.client_id(),
 
@@ -289,11 +319,17 @@ pub struct PageBlockAnimation {
     /// Animation file; may be null
     animation: Option<Animation>,
     /// Animation caption
+    
+    #[serde(default)]
     caption: PageBlockCaption,
     /// True, if the animation must be played automatically
 
     #[serde(default)]
     need_autoplay: bool,
+    /// True, if the animation is expected to have a spoiler effect
+
+    #[serde(default)]
+    has_spoiler: bool,
 }
 
 impl RObject for PageBlockAnimation {
@@ -331,6 +367,10 @@ impl PageBlockAnimation {
     pub fn need_autoplay(&self) -> bool {
         self.need_autoplay
     }
+
+    pub fn has_spoiler(&self) -> bool {
+        self.has_spoiler
+    }
 }
 
 #[doc(hidden)]
@@ -360,6 +400,11 @@ impl PageBlockAnimationBuilder {
         self.inner.need_autoplay = need_autoplay;
         self
     }
+
+    pub fn has_spoiler(&mut self, has_spoiler: bool) -> &mut Self {
+        self.inner.has_spoiler = has_spoiler;
+        self
+    }
 }
 
 impl AsRef<PageBlockAnimation> for PageBlockAnimation {
@@ -385,6 +430,8 @@ pub struct PageBlockAudio {
     /// Audio file; may be null
     audio: Option<Audio>,
     /// Audio file caption
+    
+    #[serde(default)]
     caption: PageBlockCaption,
 }
 
@@ -552,13 +599,13 @@ pub struct PageBlockBlockQuote {
     extra: Option<String>,
     #[serde(rename(serialize = "@client_id", deserialize = "@client_id"))]
     client_id: Option<i32>,
-    /// Quote text
+    /// Quote blocks
 
-    #[serde(skip_serializing_if = "RichText::_is_default")]
-    text: RichText,
+    #[serde(default)]
+    blocks: Vec<PageBlock>,
     /// Quote credit
 
-    #[serde(skip_serializing_if = "RichText::_is_default")]
+    #[serde(default, skip_serializing_if = "RichText::_is_default")]
     credit: RichText,
 }
 
@@ -586,8 +633,8 @@ impl PageBlockBlockQuote {
         PageBlockBlockQuoteBuilder { inner }
     }
 
-    pub fn text(&self) -> &RichText {
-        &self.text
+    pub fn blocks(&self) -> &Vec<PageBlock> {
+        &self.blocks
     }
 
     pub fn credit(&self) -> &RichText {
@@ -608,8 +655,8 @@ impl PageBlockBlockQuoteBuilder {
         self.inner.clone()
     }
 
-    pub fn text<T: AsRef<RichText>>(&mut self, text: T) -> &mut Self {
-        self.inner.text = text.as_ref().clone();
+    pub fn blocks(&mut self, blocks: Vec<PageBlock>) -> &mut Self {
+        self.inner.blocks = blocks;
         self
     }
 
@@ -649,6 +696,10 @@ pub struct PageBlockChatLink {
 
     #[serde(default)]
     username: String,
+    /// Chat accent color identifier
+
+    #[serde(default)]
+    accent_color_id: i32,
 }
 
 impl RObject for PageBlockChatLink {
@@ -686,6 +737,10 @@ impl PageBlockChatLink {
     pub fn username(&self) -> &String {
         &self.username
     }
+
+    pub fn accent_color_id(&self) -> i32 {
+        self.accent_color_id
+    }
 }
 
 #[doc(hidden)]
@@ -715,6 +770,11 @@ impl PageBlockChatLinkBuilder {
         self.inner.username = username.as_ref().to_string();
         self
     }
+
+    pub fn accent_color_id(&mut self, accent_color_id: i32) -> &mut Self {
+        self.inner.accent_color_id = accent_color_id;
+        self
+    }
 }
 
 impl AsRef<PageBlockChatLink> for PageBlockChatLink {
@@ -740,8 +800,9 @@ pub struct PageBlockCollage {
     /// Collage item contents
 
     #[serde(default)]
-    page_blocks: Vec<PageBlock>,
+    blocks: Vec<PageBlock>,
     /// Block caption
+    #[serde(default)]
     caption: PageBlockCaption,
 }
 
@@ -769,8 +830,8 @@ impl PageBlockCollage {
         PageBlockCollageBuilder { inner }
     }
 
-    pub fn page_blocks(&self) -> &Vec<PageBlock> {
-        &self.page_blocks
+    pub fn blocks(&self) -> &Vec<PageBlock> {
+        &self.blocks
     }
 
     pub fn caption(&self) -> &PageBlockCaption {
@@ -791,8 +852,8 @@ impl PageBlockCollageBuilder {
         self.inner.clone()
     }
 
-    pub fn page_blocks(&mut self, page_blocks: Vec<PageBlock>) -> &mut Self {
-        self.inner.page_blocks = page_blocks;
+    pub fn blocks(&mut self, blocks: Vec<PageBlock>) -> &mut Self {
+        self.inner.blocks = blocks;
         self
     }
 
@@ -903,7 +964,7 @@ pub struct PageBlockDetails {
     /// Block contents
 
     #[serde(default)]
-    page_blocks: Vec<PageBlock>,
+    blocks: Vec<PageBlock>,
     /// True, if the block is open by default
 
     #[serde(default)]
@@ -938,8 +999,8 @@ impl PageBlockDetails {
         &self.header
     }
 
-    pub fn page_blocks(&self) -> &Vec<PageBlock> {
-        &self.page_blocks
+    pub fn blocks(&self) -> &Vec<PageBlock> {
+        &self.blocks
     }
 
     pub fn is_open(&self) -> bool {
@@ -965,8 +1026,8 @@ impl PageBlockDetailsBuilder {
         self
     }
 
-    pub fn page_blocks(&mut self, page_blocks: Vec<PageBlock>) -> &mut Self {
-        self.inner.page_blocks = page_blocks;
+    pub fn blocks(&mut self, blocks: Vec<PageBlock>) -> &mut Self {
+        self.inner.blocks = blocks;
         self
     }
 
@@ -1076,6 +1137,7 @@ pub struct PageBlockEmbedded {
     #[serde(default)]
     height: i32,
     /// Block caption
+    #[serde(default)]
     caption: PageBlockCaption,
     /// True, if the block must be full width
 
@@ -1235,8 +1297,9 @@ pub struct PageBlockEmbeddedPost {
     /// Post content
 
     #[serde(default)]
-    page_blocks: Vec<PageBlock>,
+    blocks: Vec<PageBlock>,
     /// Post caption
+    #[serde(default)]
     caption: PageBlockCaption,
 }
 
@@ -1280,8 +1343,8 @@ impl PageBlockEmbeddedPost {
         self.date
     }
 
-    pub fn page_blocks(&self) -> &Vec<PageBlock> {
-        &self.page_blocks
+    pub fn blocks(&self) -> &Vec<PageBlock> {
+        &self.blocks
     }
 
     pub fn caption(&self) -> &PageBlockCaption {
@@ -1322,8 +1385,8 @@ impl PageBlockEmbeddedPostBuilder {
         self
     }
 
-    pub fn page_blocks(&mut self, page_blocks: Vec<PageBlock>) -> &mut Self {
-        self.inner.page_blocks = page_blocks;
+    pub fn blocks(&mut self, blocks: Vec<PageBlock>) -> &mut Self {
+        self.inner.blocks = blocks;
         self
     }
 
@@ -1664,6 +1727,7 @@ pub struct PageBlockMap {
     #[serde(default)]
     height: i32,
     /// Block caption
+    #[serde(default)]
     caption: PageBlockCaption,
 }
 
@@ -1848,11 +1912,17 @@ pub struct PageBlockPhoto {
     /// Photo file; may be null
     photo: Option<Photo>,
     /// Photo caption
+    
+    #[serde(default)]
     caption: PageBlockCaption,
     /// URL that needs to be opened when the photo is clicked
 
     #[serde(default)]
     url: String,
+    /// True, if the photo is expected to have a spoiler effect
+
+    #[serde(default)]
+    has_spoiler: bool,
 }
 
 impl RObject for PageBlockPhoto {
@@ -1890,6 +1960,10 @@ impl PageBlockPhoto {
     pub fn url(&self) -> &String {
         &self.url
     }
+
+    pub fn has_spoiler(&self) -> bool {
+        self.has_spoiler
+    }
 }
 
 #[doc(hidden)]
@@ -1917,6 +1991,11 @@ impl PageBlockPhotoBuilder {
 
     pub fn url<T: AsRef<str>>(&mut self, url: T) -> &mut Self {
         self.inner.url = url.as_ref().to_string();
+        self
+    }
+
+    pub fn has_spoiler(&mut self, has_spoiler: bool) -> &mut Self {
+        self.inner.has_spoiler = has_spoiler;
         self
     }
 }
@@ -2034,7 +2113,7 @@ pub struct PageBlockPullQuote {
     text: RichText,
     /// Quote credit
 
-    #[serde(skip_serializing_if = "RichText::_is_default")]
+    #[serde(default, skip_serializing_if = "RichText::_is_default")]
     credit: RichText,
 }
 
@@ -2205,8 +2284,9 @@ pub struct PageBlockSlideshow {
     /// Slideshow item contents
 
     #[serde(default)]
-    page_blocks: Vec<PageBlock>,
+    blocks: Vec<PageBlock>,
     /// Block caption
+    #[serde(default)]
     caption: PageBlockCaption,
 }
 
@@ -2234,8 +2314,8 @@ impl PageBlockSlideshow {
         PageBlockSlideshowBuilder { inner }
     }
 
-    pub fn page_blocks(&self) -> &Vec<PageBlock> {
-        &self.page_blocks
+    pub fn blocks(&self) -> &Vec<PageBlock> {
+        &self.blocks
     }
 
     pub fn caption(&self) -> &PageBlockCaption {
@@ -2256,8 +2336,8 @@ impl PageBlockSlideshowBuilder {
         self.inner.clone()
     }
 
-    pub fn page_blocks(&mut self, page_blocks: Vec<PageBlock>) -> &mut Self {
-        self.inner.page_blocks = page_blocks;
+    pub fn blocks(&mut self, blocks: Vec<PageBlock>) -> &mut Self {
+        self.inner.blocks = blocks;
         self
     }
 
@@ -2437,7 +2517,7 @@ pub struct PageBlockTable {
     client_id: Option<i32>,
     /// Table caption
 
-    #[serde(skip_serializing_if = "RichText::_is_default")]
+    #[serde(default, skip_serializing_if = "RichText::_is_default")]
     caption: RichText,
     /// Table cells
 
@@ -2451,6 +2531,10 @@ pub struct PageBlockTable {
 
     #[serde(default)]
     is_striped: bool,
+    /// True, if the table is compact
+
+    #[serde(default)]
+    is_compact: bool,
 }
 
 impl RObject for PageBlockTable {
@@ -2492,6 +2576,10 @@ impl PageBlockTable {
     pub fn is_striped(&self) -> bool {
         self.is_striped
     }
+
+    pub fn is_compact(&self) -> bool {
+        self.is_compact
+    }
 }
 
 #[doc(hidden)]
@@ -2524,6 +2612,11 @@ impl PageBlockTableBuilder {
 
     pub fn is_striped(&mut self, is_striped: bool) -> &mut Self {
         self.inner.is_striped = is_striped;
+        self
+    }
+
+    pub fn is_compact(&mut self, is_compact: bool) -> &mut Self {
+        self.inner.is_compact = is_compact;
         self
     }
 }
@@ -2625,6 +2718,8 @@ pub struct PageBlockVideo {
     /// Video file; may be null
     video: Option<Video>,
     /// Video caption
+    
+    #[serde(default)]
     caption: PageBlockCaption,
     /// True, if the video must be played automatically
 
@@ -2634,6 +2729,10 @@ pub struct PageBlockVideo {
 
     #[serde(default)]
     is_looped: bool,
+    /// True, if the video is expected to have a spoiler effect
+
+    #[serde(default)]
+    has_spoiler: bool,
 }
 
 impl RObject for PageBlockVideo {
@@ -2675,6 +2774,10 @@ impl PageBlockVideo {
     pub fn is_looped(&self) -> bool {
         self.is_looped
     }
+
+    pub fn has_spoiler(&self) -> bool {
+        self.has_spoiler
+    }
 }
 
 #[doc(hidden)]
@@ -2709,6 +2812,11 @@ impl PageBlockVideoBuilder {
         self.inner.is_looped = is_looped;
         self
     }
+
+    pub fn has_spoiler(&mut self, has_spoiler: bool) -> &mut Self {
+        self.inner.has_spoiler = has_spoiler;
+        self
+    }
 }
 
 impl AsRef<PageBlockVideo> for PageBlockVideo {
@@ -2734,6 +2842,8 @@ pub struct PageBlockVoiceNote {
     /// Voice note; may be null
     voice_note: Option<VoiceNote>,
     /// Voice note caption
+    
+    #[serde(default)]
     caption: PageBlockCaption,
 }
 
@@ -2889,3 +2999,284 @@ impl AsRef<PageBlockSectionHeading> for PageBlockSectionHeadingBuilder {
         &self.inner
     }
 }
+
+/// A button row
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PageBlockButtonRow {
+    #[doc(hidden)]
+    #[serde(rename(serialize = "@extra", deserialize = "@extra"))]
+    extra: Option<String>,
+    #[serde(rename(serialize = "@client_id", deserialize = "@client_id"))]
+    client_id: Option<i32>,
+    /// List of buttons
+
+    #[serde(default)]
+    buttons: Vec<InlineButton>,
+    /// Button row alignment
+
+    #[serde(skip_serializing_if = "PageBlockHorizontalAlignment::_is_default")]
+    align: PageBlockHorizontalAlignment,
+}
+
+impl RObject for PageBlockButtonRow {
+    #[doc(hidden)] fn extra(&self) -> Option<&str> { self.extra.as_deref() }
+    #[doc(hidden)] fn client_id(&self) -> Option<i32> { self.client_id }
+}
+
+impl TDPageBlock for PageBlockButtonRow {}
+
+impl PageBlockButtonRow {
+    pub fn from_json<S: AsRef<str>>(json: S) -> Result<Self> { Ok(serde_json::from_str(json.as_ref())?) }
+    pub fn builder() -> PageBlockButtonRowBuilder {
+        let mut inner = Self::default();
+        inner.extra = Some(Uuid::new_v4().to_string());
+        PageBlockButtonRowBuilder { inner }
+    }
+    pub fn buttons(&self) -> &Vec<InlineButton> { &self.buttons }
+    pub fn align(&self) -> &PageBlockHorizontalAlignment { &self.align }
+}
+
+#[doc(hidden)]
+pub struct PageBlockButtonRowBuilder { inner: PageBlockButtonRow }
+#[deprecated] pub type RTDPageBlockButtonRowBuilder = PageBlockButtonRowBuilder;
+
+impl PageBlockButtonRowBuilder {
+    pub fn build(&self) -> PageBlockButtonRow { self.inner.clone() }
+    pub fn buttons(&mut self, buttons: Vec<InlineButton>) -> &mut Self { self.inner.buttons = buttons; self }
+    pub fn align<T: AsRef<PageBlockHorizontalAlignment>>(&mut self, align: T) -> &mut Self {
+        self.inner.align = align.as_ref().clone(); self
+    }
+}
+
+impl AsRef<PageBlockButtonRow> for PageBlockButtonRow { fn as_ref(&self) -> &Self { self } }
+impl AsRef<PageBlockButtonRow> for PageBlockButtonRowBuilder { fn as_ref(&self) -> &PageBlockButtonRow { &self.inner } }
+
+/// A document
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PageBlockDocument {
+    #[doc(hidden)]
+    #[serde(rename(serialize = "@extra", deserialize = "@extra"))]
+    extra: Option<String>,
+    #[serde(rename(serialize = "@client_id", deserialize = "@client_id"))]
+    client_id: Option<i32>,
+    /// Document
+
+    document: Document,
+    /// Document caption
+
+    #[serde(default)]
+    caption: PageBlockCaption,
+}
+
+impl RObject for PageBlockDocument {
+    #[doc(hidden)] fn extra(&self) -> Option<&str> { self.extra.as_deref() }
+    #[doc(hidden)] fn client_id(&self) -> Option<i32> { self.client_id }
+}
+
+impl TDPageBlock for PageBlockDocument {}
+
+impl PageBlockDocument {
+    pub fn from_json<S: AsRef<str>>(json: S) -> Result<Self> { Ok(serde_json::from_str(json.as_ref())?) }
+    pub fn builder() -> PageBlockDocumentBuilder {
+        let mut inner = Self::default();
+        inner.extra = Some(Uuid::new_v4().to_string());
+        PageBlockDocumentBuilder { inner }
+    }
+    pub fn document(&self) -> &Document { &self.document }
+    pub fn caption(&self) -> &PageBlockCaption { &self.caption }
+}
+
+#[doc(hidden)]
+pub struct PageBlockDocumentBuilder { inner: PageBlockDocument }
+#[deprecated] pub type RTDPageBlockDocumentBuilder = PageBlockDocumentBuilder;
+
+impl PageBlockDocumentBuilder {
+    pub fn build(&self) -> PageBlockDocument { self.inner.clone() }
+    pub fn document<T: AsRef<Document>>(&mut self, document: T) -> &mut Self {
+        self.inner.document = document.as_ref().clone(); self
+    }
+    pub fn caption<T: AsRef<PageBlockCaption>>(&mut self, caption: T) -> &mut Self {
+        self.inner.caption = caption.as_ref().clone(); self
+    }
+}
+
+impl AsRef<PageBlockDocument> for PageBlockDocument { fn as_ref(&self) -> &Self { self } }
+impl AsRef<PageBlockDocument> for PageBlockDocumentBuilder { fn as_ref(&self) -> &PageBlockDocument { &self.inner } }
+
+/// An expandable block quote
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PageBlockExpandableBlockQuote {
+    #[doc(hidden)]
+    #[serde(rename(serialize = "@extra", deserialize = "@extra"))]
+    extra: Option<String>,
+    #[serde(rename(serialize = "@client_id", deserialize = "@client_id"))]
+    client_id: Option<i32>,
+    /// Block contents
+
+    #[serde(default)]
+    blocks: Vec<PageBlock>,
+    /// Block quote credit
+
+    #[serde(default, skip_serializing_if = "RichText::_is_default")]
+    credit: RichText,
+}
+
+impl RObject for PageBlockExpandableBlockQuote {
+    #[doc(hidden)] fn extra(&self) -> Option<&str> { self.extra.as_deref() }
+    #[doc(hidden)] fn client_id(&self) -> Option<i32> { self.client_id }
+}
+
+impl TDPageBlock for PageBlockExpandableBlockQuote {}
+
+impl PageBlockExpandableBlockQuote {
+    pub fn from_json<S: AsRef<str>>(json: S) -> Result<Self> { Ok(serde_json::from_str(json.as_ref())?) }
+    pub fn builder() -> PageBlockExpandableBlockQuoteBuilder {
+        let mut inner = Self::default();
+        inner.extra = Some(Uuid::new_v4().to_string());
+        PageBlockExpandableBlockQuoteBuilder { inner }
+    }
+    pub fn blocks(&self) -> &Vec<PageBlock> { &self.blocks }
+    pub fn credit(&self) -> &RichText { &self.credit }
+}
+
+#[doc(hidden)]
+pub struct PageBlockExpandableBlockQuoteBuilder { inner: PageBlockExpandableBlockQuote }
+#[deprecated] pub type RTDPageBlockExpandableBlockQuoteBuilder = PageBlockExpandableBlockQuoteBuilder;
+
+impl PageBlockExpandableBlockQuoteBuilder {
+    pub fn build(&self) -> PageBlockExpandableBlockQuote { self.inner.clone() }
+    pub fn blocks(&mut self, blocks: Vec<PageBlock>) -> &mut Self { self.inner.blocks = blocks; self }
+    pub fn credit<T: AsRef<RichText>>(&mut self, credit: T) -> &mut Self {
+        self.inner.credit = credit.as_ref().clone(); self
+    }
+}
+
+impl AsRef<PageBlockExpandableBlockQuote> for PageBlockExpandableBlockQuote { fn as_ref(&self) -> &Self { self } }
+impl AsRef<PageBlockExpandableBlockQuote> for PageBlockExpandableBlockQuoteBuilder { fn as_ref(&self) -> &PageBlockExpandableBlockQuote { &self.inner } }
+
+/// A mathematical expression
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PageBlockMathematicalExpression {
+    #[doc(hidden)]
+    #[serde(rename(serialize = "@extra", deserialize = "@extra"))]
+    extra: Option<String>,
+    #[serde(rename(serialize = "@client_id", deserialize = "@client_id"))]
+    client_id: Option<i32>,
+    /// Expression
+
+    #[serde(default)]
+    expression: String,
+}
+
+impl RObject for PageBlockMathematicalExpression {
+    #[doc(hidden)] fn extra(&self) -> Option<&str> { self.extra.as_deref() }
+    #[doc(hidden)] fn client_id(&self) -> Option<i32> { self.client_id }
+}
+
+impl TDPageBlock for PageBlockMathematicalExpression {}
+
+impl PageBlockMathematicalExpression {
+    pub fn from_json<S: AsRef<str>>(json: S) -> Result<Self> { Ok(serde_json::from_str(json.as_ref())?) }
+    pub fn builder() -> PageBlockMathematicalExpressionBuilder {
+        let mut inner = Self::default();
+        inner.extra = Some(Uuid::new_v4().to_string());
+        PageBlockMathematicalExpressionBuilder { inner }
+    }
+    pub fn expression(&self) -> &String { &self.expression }
+}
+
+#[doc(hidden)]
+pub struct PageBlockMathematicalExpressionBuilder { inner: PageBlockMathematicalExpression }
+#[deprecated] pub type RTDPageBlockMathematicalExpressionBuilder = PageBlockMathematicalExpressionBuilder;
+
+impl PageBlockMathematicalExpressionBuilder {
+    pub fn build(&self) -> PageBlockMathematicalExpression { self.inner.clone() }
+    pub fn expression<T: AsRef<str>>(&mut self, expression: T) -> &mut Self {
+        self.inner.expression = expression.as_ref().to_string(); self
+    }
+}
+
+impl AsRef<PageBlockMathematicalExpression> for PageBlockMathematicalExpression { fn as_ref(&self) -> &Self { self } }
+impl AsRef<PageBlockMathematicalExpression> for PageBlockMathematicalExpressionBuilder { fn as_ref(&self) -> &PageBlockMathematicalExpression { &self.inner } }
+
+/// A thinking block
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PageBlockThinking {
+    #[doc(hidden)]
+    #[serde(rename(serialize = "@extra", deserialize = "@extra"))]
+    extra: Option<String>,
+    #[serde(rename(serialize = "@client_id", deserialize = "@client_id"))]
+    client_id: Option<i32>,
+    /// Text of the thinking block
+
+    #[serde(skip_serializing_if = "RichText::_is_default")]
+    text: RichText,
+}
+
+impl RObject for PageBlockThinking {
+    #[doc(hidden)] fn extra(&self) -> Option<&str> { self.extra.as_deref() }
+    #[doc(hidden)] fn client_id(&self) -> Option<i32> { self.client_id }
+}
+
+impl TDPageBlock for PageBlockThinking {}
+
+impl PageBlockThinking {
+    pub fn from_json<S: AsRef<str>>(json: S) -> Result<Self> { Ok(serde_json::from_str(json.as_ref())?) }
+    pub fn builder() -> PageBlockThinkingBuilder {
+        let mut inner = Self::default();
+        inner.extra = Some(Uuid::new_v4().to_string());
+        PageBlockThinkingBuilder { inner }
+    }
+    pub fn text(&self) -> &RichText { &self.text }
+}
+
+#[doc(hidden)]
+pub struct PageBlockThinkingBuilder { inner: PageBlockThinking }
+#[deprecated] pub type RTDPageBlockThinkingBuilder = PageBlockThinkingBuilder;
+
+impl PageBlockThinkingBuilder {
+    pub fn build(&self) -> PageBlockThinking { self.inner.clone() }
+    pub fn text<T: AsRef<RichText>>(&mut self, text: T) -> &mut Self {
+        self.inner.text = text.as_ref().clone(); self
+    }
+}
+
+impl AsRef<PageBlockThinking> for PageBlockThinking { fn as_ref(&self) -> &Self { self } }
+impl AsRef<PageBlockThinking> for PageBlockThinkingBuilder { fn as_ref(&self) -> &PageBlockThinking { &self.inner } }
+
+/// An unsupported page block
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PageBlockUnsupported {
+    #[doc(hidden)]
+    #[serde(rename(serialize = "@extra", deserialize = "@extra"))]
+    extra: Option<String>,
+    #[serde(rename(serialize = "@client_id", deserialize = "@client_id"))]
+    client_id: Option<i32>,
+}
+
+impl RObject for PageBlockUnsupported {
+    #[doc(hidden)] fn extra(&self) -> Option<&str> { self.extra.as_deref() }
+    #[doc(hidden)] fn client_id(&self) -> Option<i32> { self.client_id }
+}
+
+impl TDPageBlock for PageBlockUnsupported {}
+
+impl PageBlockUnsupported {
+    pub fn from_json<S: AsRef<str>>(json: S) -> Result<Self> { Ok(serde_json::from_str(json.as_ref())?) }
+    pub fn builder() -> PageBlockUnsupportedBuilder {
+        let mut inner = Self::default();
+        inner.extra = Some(Uuid::new_v4().to_string());
+        PageBlockUnsupportedBuilder { inner }
+    }
+}
+
+#[doc(hidden)]
+pub struct PageBlockUnsupportedBuilder { inner: PageBlockUnsupported }
+#[deprecated] pub type RTDPageBlockUnsupportedBuilder = PageBlockUnsupportedBuilder;
+
+impl PageBlockUnsupportedBuilder {
+    pub fn build(&self) -> PageBlockUnsupported { self.inner.clone() }
+}
+
+impl AsRef<PageBlockUnsupported> for PageBlockUnsupported { fn as_ref(&self) -> &Self { self } }
+impl AsRef<PageBlockUnsupported> for PageBlockUnsupportedBuilder { fn as_ref(&self) -> &PageBlockUnsupported { &self.inner } }
