@@ -1663,7 +1663,10 @@ pub struct TextEntityTypeDateTime {
     unix_time: i32,
     /// object_ptr< DateTimeFormattingType > 	formatting_type_
     /// Date and time formatting type; may be null if none and the original text must not be changed.
-    #[serde(default)]
+    #[serde(
+        default,
+        deserialize_with = "super::_common::nullable_object_or_default"
+    )]
     formatting_type: DateTimeFormattingType,
 }
 

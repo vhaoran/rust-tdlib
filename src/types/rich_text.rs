@@ -1680,6 +1680,10 @@ pub struct RichTextDateTime {
     #[serde(default)]
     unix_time: i32,
     /// Formatting type
+    #[serde(
+        default,
+        deserialize_with = "super::_common::nullable_object_or_default"
+    )]
     formatting_type: DateTimeFormattingType,
 }
 

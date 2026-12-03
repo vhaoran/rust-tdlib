@@ -497,6 +497,17 @@ where
     serializer.collect_str(value)
 }
 
+/// 反序列化可空的对象字段
+/// 服务端对 object_ptr 类型的字段可能直接省略，也可能显式返回 null，
+/// 两种情况都回退到类型的默认值，避免整个响应解析失败
+pub(super) fn nullable_object_or_default<'de, T, D>(deserializer: D) -> Result<T, D::Error>
+where
+    T: Deserialize<'de> + Default,
+    D: Deserializer<'de>,
+{
+    Ok(Option::<T>::deserialize(deserializer)?.unwrap_or_default())
+}
+
 pub(super) fn vec_of_i64_from_str<'de, D>(deserializer: D) -> Result<Vec<i64>, D::Error>
 where
     D: Deserializer<'de>,
@@ -515,7 +526,8 @@ where
 #[cfg(test)]
 mod tests {
     use crate::types::{
-        ClosedVectorPath, File, Message, MessageContent, Sticker, Thumbnail, Update,
+        ClosedVectorPath, DateTimeFormattingType, File, Message, MessageContent, RichText,
+        Sticker, Thumbnail, Update,
     };
     use serde::de::DeserializeOwned;
 
@@ -583,6 +595,53 @@ mod tests {
             r#"{"@type":"updateAuthorizationState","authorization_state":{"@type":"authorizationStateWaitTdlibParameters"}}"#,
             |res: &serde_json::Result<Update>| matches!(res, Ok(Update::AuthorizationState(_))),
         )
+    }
+
+    /// richTextDateTime 的 formatting_type 在服务端可能被省略或返回 null，两者都不能导致解析失败
+    #[test]
+    fn test_deserialize_rich_text_date_time_without_formatting_type() {
+        // 完整链路：富文本消息 -> 段落 -> 多个文本片段 -> 日期
+        let res: serde_json::Result<MessageContent> = serde_json::from_str(
+            r#"{"@type":"messageRichMessage","message":{"@type":"richMessage","blocks":[{"@type":"pageBlockParagraph","text":{"@type":"richTexts","texts":[{"@type":"richTextPlain","text":"Keep dates "},{"@type":"richTextDateTime","text":{"@type":"richTextPlain","text":"Aug 13, 2013"},"unix_time":1735689600}]}}],"is_rtl":false,"is_full":true}}"#,
+        );
+        println!("{:#?}", res);
+        match res {
+            Ok(MessageContent::RichMessage(v)) => {
+                let blocks = v.message().blocks();
+                println!("blocks: {:#?}", blocks);
+                assert_eq!(blocks.len(), 1, "富文本消息应当解析出一个段落块");
+            }
+            other => panic!("解析失败或类型不对: {:?}", other),
+        }
+
+        // 显式返回 null 的情况
+        let res: serde_json::Result<RichText> = serde_json::from_str(
+            r#"{"@type":"richTextDateTime","text":{"@type":"richTextPlain","text":"Aug 13, 2013"},"unix_time":1735689600,"formatting_type":null}"#,
+        );
+        println!("{:#?}", res);
+        match res {
+            Ok(RichText::DateTime(v)) => assert!(
+                matches!(v.formatting_type(), DateTimeFormattingType::Relative),
+                "formatting_type 为 null 时应回退到默认值"
+            ),
+            other => panic!("解析失败或类型不对: {:?}", other),
+        }
+
+        // 字段正常返回的情况不能被改坏
+        let res: serde_json::Result<RichText> = serde_json::from_str(
+            r#"{"@type":"richTextDateTime","text":{"@type":"richTextPlain","text":"Aug 13, 2013"},"unix_time":1735689600,"formatting_type":{"@type":"dateTimeFormattingTypeAbsolute","time_precision":{"@type":"dateTimePartPrecisionShort"},"date_precision":{"@type":"dateTimePartPrecisionNone"},"show_day_of_week":true}}"#,
+        );
+        println!("{:#?}", res);
+        match res {
+            Ok(RichText::DateTime(v)) => assert!(
+                matches!(
+                    v.formatting_type(),
+                    DateTimeFormattingType::Absolute(_)
+                ),
+                "正常的 absolute 格式应当被保留"
+            ),
+            other => panic!("解析失败或类型不对: {:?}", other),
+        }
     }
 
     fn assert<T: std::fmt::Debug + DeserializeOwned>(
