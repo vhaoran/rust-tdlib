@@ -1576,6 +1576,18 @@ where
         self.make_request(body).await
     }
 
+    ///@description 返回富消息的完整版本（服务端请求，非离线方法）
+    ///@chat_id 消息所属聊天标识
+    ///@message_id 消息标识，必须是服务器消息
+    /// 仅当 message.content 为 messageRichMessage 时可用，否则返回 400 Invalid message specified
+    /// 返回结果中的 is_full 为 true，blocks 为未经截断的完整内容
+    pub async fn get_full_rich_message<C: AsRef<GetFullRichMessage>>(
+        &self,
+        body: C,
+    ) -> Result<RichMessage> {
+        self.make_request(body).await
+    }
+
     ///@description Returns found forum topics in a forum chat. This is a temporary method for getting information about topic list from the server
     // @chat_id Identifier of the forum chat
     // @query Query to search for in the forum topic's name
